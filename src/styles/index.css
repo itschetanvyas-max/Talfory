@@ -1,0 +1,57 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+/* Design tokens — one place to restyle the product. */
+@theme {
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-canvas: #f6f7f9;       /* workspace background */
+  --color-surface: #ffffff;      /* cards, tables, charts */
+  --color-line: #e6e8ec;         /* hairline borders */
+  --color-line-strong: #d3d7de;
+  --color-ink: #111827;          /* primary text */
+  --color-ink-2: #4b5563;        /* secondary text */
+  --color-ink-3: #8a93a3;        /* tertiary / captions */
+
+  --color-nav: #0b1220;          /* sidebar */
+  --color-nav-2: #131c2e;
+  --color-nav-ink: #c6cdd9;
+
+  --color-brand: #1b64be;        /* links, focus, selection */
+  --color-brand-soft: #eaf2fd;
+
+  /* Status (always paired with a text label / icon, never colour alone) */
+  --color-good: #0aac23;
+  --color-good-ink: #006c10;
+  --color-good-soft: #e9f8ec;
+  --color-warn: #fbb315;
+  --color-warn-ink: #8a5a00;
+  --color-warn-soft: #fff6e0;
+  --color-bad: #dc3c3d;
+  --color-bad-ink: #a92627;
+  --color-bad-soft: #fdecec;
+
+  /* Chart palette (validated reference palette: categorical slots 1–2, blue ramp) */
+  --color-series-1: #257de0;
+  --color-series-2: #f47230;
+  --color-seq-650: #0f4a96;
+  --color-seq-500: #2370cd;
+  --color-seq-400: #338ced;
+  --color-seq-250: #84b9f3;
+  --color-grid: #e7e7e7;
+  --color-axis: #c2c2c2;
+
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-pop: 0 8px 24px rgba(16, 24, 40, 0.12), 0 2px 4px rgba(16, 24, 40, 0.06);
+}
+
+@layer base {
+  html { color-scheme: light; }
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    font-size: 14px;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+  .tabular { font-variant-numeric: tabular-nums; }
+}

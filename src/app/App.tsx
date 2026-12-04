@@ -1,0 +1,72 @@
+import { lazy, Suspense, useState } from 'react';
+import { BrowserRouter, MemoryRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { DataProvider } from '@/data/provider';
+import { PageSkeleton, ToastProvider } from '@/components/ui';
+import { DataProviderRoot, useData } from './DataContext';
+import { AppLayout } from './AppLayout';
+import { LoginPage } from '@/features/auth/LoginPage';
+import { ErrorBoundary } from './ErrorBoundary';
+
+const DashboardPage = lazy(() => import('@/features/dashboard/DashboardPage'));
+const TalentDiscoveryPage = lazy(() => import('@/features/talent/TalentDiscoveryPage'));
+const ProfilePage = lazy(() => import('@/features/profile/ProfilePage'));
+const CompaniesPage = lazy(() => import('@/features/companies/CompaniesPage'));
+const CompanyDetailPage = lazy(() => import('@/features/companies/CompanyDetailPage'));
+const ForecastingPage = lazy(() => import('@/features/forecasting/ForecastingPage'));
+const ListsPage = lazy(() => import('@/features/talent/ListsPage'));
+const SettingsPage = lazy(() => import('@/features/settings/SettingsPage'));
+const PlannedPage = lazy(() => import('@/features/planned/PlannedPage'));
+
+function RequireAuth({ children }: { children: React.ReactNode }) {
+  const { session, loading } = useData();
+  const location = useLocation();
+  if (loading) return <div className="p-8"><PageSkeleton /></div>;
+  if (!session) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+  return <>{children}</>;
+}
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route
+        element={
+          <RequireAuth>
+            <AppLayout />
+          </RequireAuth>
+        }
+      >
+        <Route index element={<Suspense fallback={<PageSkeleton />}><DashboardPage /></Suspense>} />
+        <Route path="talent" element={<Suspense fallback={<PageSkeleton />}><TalentDiscoveryPage /></Suspense>} />
+        <Route path="talent/:id" element={<Suspense fallback={<PageSkeleton />}><ProfilePage /></Suspense>} />
+        <Route path="lists" element={<Suspense fallback={<PageSkeleton />}><ListsPage /></Suspense>} />
+        <Route path="companies" element={<Suspense fallback={<PageSkeleton />}><CompaniesPage /></Suspense>} />
+        <Route path="companies/:id" element={<Suspense fallback={<PageSkeleton />}><CompanyDetailPage /></Suspense>} />
+        <Route path="forecasting" element={<Suspense fallback={<PageSkeleton />}><ForecastingPage /></Suspense>} />
+        <Route path="matching" element={<Suspense fallback={<PageSkeleton />}><PlannedPage feature="matching" /></Suspense>} />
+        <Route path="reports" element={<Suspense fallback={<PageSkeleton />}><PlannedPage feature="reports" /></Suspense>} />
+        <Route path="settings/*" element={<Suspense fallback={<PageSkeleton />}><SettingsPage /></Suspense>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  );
+}
+
+export function App({ provider, initialPath }: { provider: DataProvider; initialPath?: string }) {
+  const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } }));
+  const Router = initialPath ? MemoryRouter : BrowserRouter;
+  return (
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <DataProviderRoot provider={provider}>
+          <ToastProvider>
+            <Router {...(initialPath ? { initialEntries: [initialPath] } : {})}>
+              <AppRoutes />
+            </Router>
+          </ToastProvider>
+        </DataProviderRoot>
+      </QueryClientProvider>
+    </ErrorBoundary>
+  );
+}

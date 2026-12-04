@@ -1,0 +1,83 @@
+{
+  "model_version": "baseline-rules-v1",
+  "status": "Baseline rules. Not validated against recruitment outcomes.",
+  "base_points": 8,
+  "saturation_points": 35,
+  "lookback_days": 365,
+  "recency_half_life_days": 120,
+  "signal_type_weights": {
+    "layoff": 22,
+    "restructuring": 18,
+    "acquisition": 16,
+    "merger": 16,
+    "leadership_change": 12,
+    "performance_change": 10,
+    "headcount_change": 10,
+    "team_contraction": 10,
+    "department_change": 8,
+    "workforce_announcement": 8,
+    "industry_development": 4,
+    "funding": -6,
+    "team_expansion": -5
+  },
+  "direction_multipliers": {
+    "negative": 1.0,
+    "neutral": 0.6,
+    "positive": 0.5
+  },
+  "evidence_confidence_factors": {
+    "high": 1.0,
+    "medium": 0.8,
+    "low": 0.55
+  },
+  "function_relevance": {
+    "matched": 1.0,
+    "company_wide": 0.85,
+    "other_function": 0.4
+  },
+  "career": {
+    "tenure_weight": 14,
+    "tenure_ratio_start": 0.7,
+    "tenure_ratio_span": 0.6,
+    "min_prior_roles_for_tenure": 2,
+    "promotion_gap_weight": 10,
+    "promotion_gap_start_months": 18,
+    "promotion_gap_span_months": 18,
+    "early_tenure_months": 9,
+    "early_tenure_points": -8
+  },
+  "workforce": {
+    "contraction_weight": 10,
+    "contraction_threshold_pct": -5,
+    "contraction_full_pct": -20,
+    "growth_threshold_pct": 15,
+    "growth_points": -4
+  },
+  "windows": {
+    "max_outlook_share": 0.9,
+    "urgent_signal_days": 75,
+    "share_30_base": 0.3,
+    "share_30_urgency": 0.5,
+    "share_60_base": 0.6,
+    "share_60_urgency": 0.3,
+    "window_threshold": 40
+  },
+  "bands": {
+    "high": 65,
+    "emerging": 40
+  },
+  "confidence": {
+    "coverage_weight": 0.35,
+    "coverage_saturation": 6,
+    "diversity_weight": 0.25,
+    "diversity_saturation": 3,
+    "freshness_weight": 0.25,
+    "freshness_full_days": 30,
+    "freshness_zero_days": 365,
+    "evidence_quality_weight": 0.15,
+    "missing_info_penalty": 0.08,
+    "high_threshold": 0.75,
+    "medium_threshold": 0.5
+  },
+  "min_raw_points": 2
+}
