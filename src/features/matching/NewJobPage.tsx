@@ -118,7 +118,7 @@ export default function NewJobPage() {
       {extraction && mode === 'paste' && (
         <Card className="mb-4 p-4">
           <p className="text-[13px] font-medium">Extraction summary</p>
-          <p className="mt-1 text-xs text-ink-2">Found {extraction.found.length} of 9 fields. {extraction.missing.length ? 'Not found (fill in below if relevant):' : 'All fields found. Please still review them.'}</p>
+          <p className="mt-1 text-xs text-ink-2">Found {extraction.found.length} of {extraction.found.length + extraction.missing.length} fields. {extraction.missing.length ? 'Not found (fill in below if relevant):' : 'All fields found. Please still review them.'}</p>
           {extraction.missing.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{extraction.missing.map((m) => <Badge key={m} tone="warn">{m}</Badge>)}</div>}
           {extraction.otherRequirements.length > 0 && (
             <>
