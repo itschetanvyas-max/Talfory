@@ -12,7 +12,6 @@ import { PERMISSION_MATRIX, ROLE_DESCRIPTION, ROLE_LABEL, type Permission } from
 import { fmtDate, signalLabel } from '@/lib/format';
 import type { OrgRole } from '@/data/types';
 import config from '@/engine/config/baseline-v1.json';
-import { resetDemoData } from '@/data/demoProvider';
 import { PerformancePanel } from '@/features/feedback/PerformancePanel';
 
 type Tab = 'profile' | 'organisation' | 'team' | 'permissions' | 'subscription' | 'security' | 'model' | 'privacy';
@@ -302,7 +301,7 @@ function PrivacyTab() {
         <Card className="p-4">
           <h3 className="text-[13px] font-semibold">Reset demo workspace</h3>
           <p className="mt-1 text-xs text-ink-2">Clears lists, monitoring changes, requests and audit entries stored in this browser and restores the original synthetic workspace.</p>
-          <Button size="sm" className="mt-3" variant="danger" onClick={() => { resetDemoData(); qc.invalidateQueries(); toast('Demo workspace reset'); }}><RotateCcw className="size-3.5" /> Reset demo data</Button>
+          <Button size="sm" className="mt-3" variant="danger" onClick={async () => { (await import('@/data/demoProvider')).resetDemoData(); qc.invalidateQueries(); toast('Demo workspace reset'); }}><RotateCcw className="size-3.5" /> Reset demo data</Button>
         </Card>
       )}
     </div>

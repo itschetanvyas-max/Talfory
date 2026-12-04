@@ -5,7 +5,7 @@ import type { DataProvider } from '@/data/provider';
 import { PageSkeleton, ToastProvider } from '@/components/ui';
 import { DataProviderRoot, useData } from './DataContext';
 import { AppLayout } from './AppLayout';
-import { LoginPage } from '@/features/auth/LoginPage';
+const LoginPage = lazy(() => import('@/features/auth/LoginPage').then((m) => ({ default: m.LoginPage })));
 import { ErrorBoundary } from './ErrorBoundary';
 
 const DashboardPage = lazy(() => import('@/features/dashboard/DashboardPage'));
@@ -32,7 +32,7 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
+      <Route path="/login" element={<Suspense fallback={null}><LoginPage /></Suspense>} />
       <Route
         element={
           <RequireAuth>

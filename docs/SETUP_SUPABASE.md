@@ -7,7 +7,7 @@ account. **This is the one external account the app needs right now.**
    region for UK data residency, and save the database password somewhere safe.
 2. **Create the tables.** In the dashboard, open **SQL Editor → New query**.
    Paste and run each file from `supabase/migrations/` in order: `0001`, then
-   `0002`, then `0003`.
+   `0002`, `0003`, `0004` and `0005`.
 3. **Load the demo data (optional).** Paste and run `supabase/seed.sql`. Every
    record it loads is synthetic.
 4. **Connect the app.** Go to **Project Settings → API**. Copy `.env.example` to

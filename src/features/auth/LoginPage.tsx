@@ -23,7 +23,9 @@ export function LoginPage() {
   const { session, signIn, provider } = useData();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from ?? '/';
+  // Only return to an in-app path (never an external or protocol-relative URL).
+  const requested = (location.state as { from?: string } | null)?.from;
+  const from = requested && requested.startsWith('/') && !requested.startsWith('//') ? requested : '/';
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);

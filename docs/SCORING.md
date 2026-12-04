@@ -55,8 +55,11 @@ and points.
 
 ## The path to a validated model
 
-1. Phase 4 records recruiter outcomes (`recruitment_activities` and
-   `prediction_outcomes`) against the exact prediction shown.
+1. Recruiter outcomes are recorded (`recruitment_activities`) against the
+   exact prediction shown. A database trigger turns them into
+   `prediction_outcomes`, and a weaker signal never overwrites a stronger one.
+   *Settings → Scoring model* and the *Prediction performance* report show the
+   results. Rates stay hidden until a band has at least 30 outcomes. **Done.**
 2. With enough outcomes, back-test the stored predictions. That gives
    calibration curves, precision by band, and false-positive analysis. The
    `prediction_performance` view is the starting point.

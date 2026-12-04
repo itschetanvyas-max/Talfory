@@ -42,6 +42,24 @@ Browser (React + TypeScript + Tailwind)
   science team can build a machine-learning model in Python and replace the
   rules behind the same contract.
 - **Filters live in the URL**, so searches can be bookmarked and shared.
+- **Role fit and mobility are separate engines.** `src/engine/matcher.ts`
+  scores how well a person fits a job. The baseline engine estimates how likely
+  they are to be open to a move. Shortlists rank on fit and show mobility next
+  to it. The two numbers are never multiplied together.
+- **Job descriptions are parsed by a replaceable extractor.**
+  `src/engine/jobParser.ts` uses transparent keyword rules and runs in the
+  browser, so no text leaves the device. It implements a `JobExtractor`
+  interface, so an AI-based extractor can replace it later. That needs an AI
+  provider API key on a server, never in the browser.
+- **Outcomes are derived in the database.** When a recruiter records
+  feedback, a Postgres trigger (`derive_prediction_outcome`) writes the
+  prediction outcome. Demo mode uses the same rules (`src/lib/outcomes.ts`).
+- **One report model, three outputs.** Every report is a plain
+  `ReportDocument` (`src/features/reports/document.ts`). It renders on screen,
+  as CSV, and as a print / "Save as PDF" page. A server-side PDF service could
+  consume the same document later.
+- **Loaded on demand.** Pages, charts, the demo dataset and the Supabase
+  client each load only when needed. First load is about 100 kB gzipped.
 
 ## Database tables
 
@@ -54,7 +72,7 @@ All 19 tables from the specification, plus two governance tables:
 | Market intelligence | companies, company_signals, professionals, professional_experience, professional_skills, professional_signals |
 | Predictions | predictions, prediction_evidence |
 | Customer data | jobs, role_matches, talent_lists, talent_list_members, monitored_companies |
-| Feedback loop | recruitment_activities, prediction_outcomes |
+| Feedback loop | recruitment_activities, prediction_outcomes, prediction_reviews (added in 0004) |
 | Governance (added) | audit_log, data_corrections |
 
 There is also a `prediction_performance` view. It compares predictions with

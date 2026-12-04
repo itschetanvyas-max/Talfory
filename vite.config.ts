@@ -6,6 +6,12 @@ import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    // Two chunks are knowingly large and both load lazily: the chart library
+    // (only on pages with charts) and the synthetic demo dataset (Demo mode only,
+    // never in a Supabase deployment). Everything needed for first paint is ~100 kB gzipped.
+    chunkSizeWarningLimit: 1200,
+  },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   test: {
     globals: true,
