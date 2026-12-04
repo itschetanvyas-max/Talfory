@@ -94,7 +94,8 @@ export function StackedHBar({ data, onSelect }: { data: Array<{ label: string; e
         <Bar dataKey="emerging" stackId="a" fill={chart.series2} stroke={chart.surface} strokeWidth={1} radius={[0, 4, 4, 0]} isAnimationActive={false} onClick={(d) => onSelect?.(String((d as { label?: string }).label))} className={onSelect ? 'cursor-pointer' : ''}>
           <LabelList
             content={(p: { x?: number | string; y?: number | string; width?: number | string; height?: number | string; index?: number }) => {
-              const row = data[p.index ?? 0];
+              const row = p.index === undefined ? undefined : data[p.index];
+              if (!row) return null;
               return <text x={Number(p.x) + Number(p.width) + 6} y={Number(p.y) + Number(p.height) / 2 + 4} fontSize={11} fill={chart.ink2}>{row.elevated + row.emerging}</text>;
             }}
           />

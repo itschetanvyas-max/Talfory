@@ -2,7 +2,7 @@ import type { Seniority } from '@/data/types';
 import { signalLabel } from '@/engine/baseline';
 
 export const SENIORITY_LABEL: Record<Seniority, string> = {
-  junior: 'Junior', mid: 'Mid-level', senior: 'Senior', lead: 'Lead / Staff', head: 'Head of', director: 'Director', vp: 'VP', c_level: 'C-level',
+  junior: 'Junior', mid: 'Mid-level', senior: 'Senior', lead: 'Lead / Staff', head: 'Head-level', director: 'Director', vp: 'VP', c_level: 'C-level',
 };
 export { signalLabel };
 

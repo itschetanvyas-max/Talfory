@@ -13,7 +13,7 @@ const tones: Record<Tone, string> = {
 
 export function Badge({ tone = 'neutral', children, className, title }: { tone?: Tone; children: ReactNode; className?: string; title?: string }) {
   return (
-    <span title={title} className={cn('inline-flex items-center gap-1 rounded border px-1.5 py-px text-[11px] font-medium whitespace-nowrap', tones[tone], className)}>
+    <span title={title} className={cn('inline-flex items-center gap-1 rounded border px-1.5 py-px text-[11px] font-medium whitespace-nowrap shrink-0', tones[tone], className)}>
       {children}
     </span>
   );
@@ -28,9 +28,9 @@ export const BAND_LABEL: Record<LikelihoodBand, string> = { high: 'Elevated', em
 const bandTone: Record<LikelihoodBand, Tone> = { high: 'good', emerging: 'warn', low: 'neutral' };
 
 /** Mobility likelihood band. Text label always present — colour is never the only cue. */
-export function LikelihoodBadge({ band, score }: { band: LikelihoodBand; score?: number }) {
+export function LikelihoodBadge({ band, score, title }: { band: LikelihoodBand; score?: number; title?: string }) {
   return (
-    <Badge tone={bandTone[band]} title="Estimated mobility likelihood (baseline estimate, not a confirmed intention)">
+    <Badge tone={bandTone[band]} title={title ?? 'Estimated mobility likelihood (baseline estimate, not a confirmed intention)'}>
       <Dot tone={bandTone[band]} />
       {BAND_LABEL[band]}
       {score !== undefined && <span className="tabular opacity-80">· {score}</span>}

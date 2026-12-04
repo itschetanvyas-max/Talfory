@@ -113,7 +113,7 @@ export function AppLayout() {
           </div>
         </div>
       )}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
         {provider.mode === 'demo' && (
           <div className="border-b border-warn/30 bg-warn-soft px-4 py-1.5 text-center text-[12px] text-warn-ink" role="note">
             <strong className="font-semibold">Synthetic demo data.</strong> All people, companies, events and predictions are fictional. Predictions are baseline rules estimates, not confirmed intentions.
