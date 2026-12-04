@@ -155,9 +155,62 @@ try {
     await page.getByText('Enter your name').waitFor();
   });
 
-  await step('Phase 4 placeholders are reachable', async () => {
+  await step('create a job from a pasted description and get a ranked shortlist', async () => {
     await page.goto(`${BASE}/matching`);
-    await page.getByText('Scheduled for Phase 4 of the MVP build.').waitFor();
+    await page.getByRole('link', { name: 'New job' }).first().click();
+    await page.getByLabel('Job description text').fill('Title: Senior Data Engineer\n\nLondon fintech hiring. 5+ years with Python and SQL. Hybrid working.');
+    await page.getByRole('button', { name: 'Extract requirements' }).click();
+    assert.equal(await page.getByLabel('Job title').inputValue(), 'Senior Data Engineer');
+    await page.getByText('Extraction summary').waitFor();
+    await page.getByRole('button', { name: 'Create job and generate shortlist' }).click();
+    await page.waitForURL(/\/matching\/[0-9a-f-]{36}/);
+    await page.getByRole('heading', { name: 'Senior Data Engineer' }).waitFor();
+    await page.getByText(/^Shortlist · \d+ of 50 professionals/).waitFor();
+    await page.getByRole('button', { name: 'Save matches' }).click();
+    await page.getByText(/Saved \d+ matches/).waitFor();
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export CSV' }).click()]);
+    let text = '';
+    for await (const c of await dl.createReadStream()) text += c;
+    assert.match(text, /not an automated employment decision/);
+  });
+
+  await step('manual job form validates required fields', async () => {
+    await page.goto(`${BASE}/matching/new`);
+    await page.getByRole('tab', { name: 'Create manually' }).click();
+    await page.getByRole('button', { name: 'Create job and generate shortlist' }).click();
+    await page.getByText('Enter a job title').waitFor();
+    await page.getByText('Add at least one required skill').waitFor();
+  });
+
+  await step('record feedback and review a prediction on a profile', async () => {
+    await page.goto(`${BASE}/talent?sort=score`);
+    await page.locator('tbody tr').first().locator('a').first().click();
+    await page.waitForURL(/\/talent\/[0-9a-f-]{36}/);
+    await page.getByRole('button', { name: 'Record outcome' }).click();
+    await page.getByLabel('What happened?').selectOption('interested');
+    await page.getByLabel('Notes (optional)').fill('Open to a conversation in the new year.');
+    await page.getByRole('dialog').getByRole('button', { name: 'Record' }).click();
+    await page.getByText('Outcome against current prediction:').waitFor();
+    await page.getByText('Responded positively').first().waitFor();
+    await page.getByRole('button', { name: 'Flag' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Flag' }).click();
+    await page.getByText('Explain briefly why this estimate looks wrong.').waitFor();
+    await page.getByLabel('Reason').fill('Employer data looks out of date.');
+    await page.getByRole('dialog').getByRole('button', { name: 'Flag' }).click();
+    await page.getByText('Flagged', { exact: true }).waitFor();
+  });
+
+  await step('reports build, switch type and export CSV', async () => {
+    await page.goto(`${BASE}/reports`);
+    await page.getByRole('heading', { name: 'Talent market insights' }).waitFor();
+    await page.getByRole('button', { name: /Prediction performance/ }).click();
+    await page.waitForURL(/type=performance/);
+    await page.getByText(/Not enough outcomes to measure performance yet/).waitFor();
+    await page.getByRole('cell', { name: 'Responded positively' }).waitFor();
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export CSV' }).click()]);
+    let text = '';
+    for await (const c of await dl.createReadStream()) text += c;
+    assert.match(text, /Outcomes by estimated likelihood/);
   });
 
   await step('sign out returns to login', async () => {
@@ -174,6 +227,9 @@ try {
     assert.equal(await viewer.getByRole('button', { name: /^Monitor/ }).count(), 0);
     await viewer.goto(`${BASE}/settings?tab=privacy`);
     await viewer.getByText('Only owners and admins can view the audit log.').waitFor();
+    await viewer.goto(`${BASE}/matching`);
+    await viewer.getByText('Role Matching', { exact: true }).first().waitFor();
+    assert.equal(await viewer.getByRole('link', { name: 'New job' }).count(), 0);
   });
 
   await step('no browser errors during the run', async () => {

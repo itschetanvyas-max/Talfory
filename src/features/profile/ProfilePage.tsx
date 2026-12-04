@@ -33,6 +33,7 @@ import { ChartFrame, SimpleTable } from '@/components/charts/ChartFrame';
 import { ScoreHistoryChart } from '@/components/charts/charts';
 import { fmtDate, fmtTenure, SENIORITY_LABEL } from '@/lib/format';
 import { AddToListModal, SaveButton } from '@/features/talent/listTools';
+import { ActivityTimeline, ReviewControl } from '@/features/feedback/ProfilePanels';
 
 const correctionSchema = z.object({
   type: z.enum(['correction', 'deletion', 'access', 'objection']),
@@ -160,8 +161,8 @@ export default function ProfilePage() {
                   <div><dt className="text-ink-3">Forecast window</dt><dd className="mt-1"><WindowBadge window={pred.forecast_window} /></dd></div>
                   <div><dt className="text-ink-3">Confidence</dt><dd className="mt-1 flex items-center gap-1.5"><ConfidencePill level={pred.confidence} /><span className="tabular text-ink-3">{pred.confidence_score.toFixed(2)}</span></dd></div>
                   <div><dt className="text-ink-3">Data freshness</dt><dd className="mt-1 text-ink">{pred.data_freshness_days === null ? 'No dated evidence' : `Newest evidence ${pred.data_freshness_days} days old`}</dd></div>
-                  <div><dt className="text-ink-3">Human review</dt><dd className="mt-1 text-ink capitalize">{pred.review_status}</dd></div>
-                </dl>
+                  </dl>
+                <div className="mt-4 text-xs"><p className="mb-1 text-ink-3">Human review</p><ReviewControl prediction={pred} /></div>
                 <p className="mt-4 rounded-md bg-canvas px-3 py-2.5 text-[13px] leading-relaxed text-ink-2"><Sparkles className="mr-1 inline size-3.5 text-ink-3" />{pred.explanation}</p>
                 <EstimateNote className="mt-3" />
               </div>
@@ -175,6 +176,8 @@ export default function ProfilePage() {
             <CardHeader title="Why this professional was identified" description="Every signal that contributed to the estimate, with its source and strength. Positive effects raise the estimate; negative effects lower it." />
             <EvidenceTable evidence={evidence} />
           </Card>
+
+          <ActivityTimeline professionalId={p.id} professionalName={p.full_name} predictionId={pred?.id ?? null} />
 
           <div className="grid gap-4 md:grid-cols-3">
             <Card className="p-4">

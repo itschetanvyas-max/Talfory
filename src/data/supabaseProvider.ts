@@ -7,6 +7,9 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { DataProvider, Session } from './provider';
 import type {
   AuditEntry,
+  PredictionOutcome,
+  PredictionReview,
+  RecruitmentActivity,
   Company,
   CompanySignal,
   DataCorrectionRequest,
@@ -259,6 +262,70 @@ export function createSupabaseProvider(url: string, anonKey: string): DataProvid
       sessionCache = { ...s, user: data as UserProfile };
       await provider.recordAudit('user.update_profile', { type: 'user', id: s.user.id });
       return data as UserProfile;
+    },
+
+    async createJob(input) {
+      const s = await requireSession();
+      const { data, error } = await sb.from('jobs').insert({ ...input, organisation_id: s.organisation.id, created_by: s.user.id }).select().single();
+      fail(error);
+      await provider.recordAudit('job.create', { type: 'job', id: data.id }, { title: input.title });
+      return data as Job;
+    },
+
+    async updateJobStatus(jobId, status) {
+      const { error } = await sb.from('jobs').update({ status }).eq('id', jobId);
+      fail(error);
+      await provider.recordAudit('job.status', { type: 'job', id: jobId }, { status });
+    },
+
+    async saveRoleMatches(jobId, matches) {
+      const s = await requireSession();
+      const rows = matches.map((m) => ({ ...m, organisation_id: s.organisation.id, job_id: jobId }));
+      const { error } = await sb.from('role_matches').upsert(rows, { onConflict: 'job_id,professional_id,matcher_version' });
+      fail(error);
+      await provider.recordAudit('role_match.save', { type: 'job', id: jobId }, { count: matches.length });
+    },
+
+    async getActivities() {
+      const s = await requireSession();
+      const { data, error } = await sb.from('recruitment_activities').select('*').eq('organisation_id', s.organisation.id).order('occurred_at', { ascending: false }).limit(2000);
+      fail(error);
+      return (data ?? []) as RecruitmentActivity[];
+    },
+
+    async recordActivity({ professionalId, predictionId, jobId, type, notes, occurredAt }) {
+      const s = await requireSession();
+      // Outcomes are derived by a database trigger (0004_feedback_review.sql).
+      const { data, error } = await sb
+        .from('recruitment_activities')
+        .insert({ organisation_id: s.organisation.id, professional_id: professionalId, prediction_id: predictionId, job_id: jobId, activity_type: type, notes: notes?.trim() || null, occurred_at: occurredAt, recorded_by: s.user.id })
+        .select()
+        .single();
+      fail(error);
+      await provider.recordAudit('feedback.record', { type: 'professional', id: professionalId }, { activity_type: type });
+      return data as RecruitmentActivity;
+    },
+
+    async getOutcomes() {
+      const s = await requireSession();
+      const { data, error } = await sb.from('prediction_outcomes').select('*').eq('organisation_id', s.organisation.id);
+      fail(error);
+      return (data ?? []) as PredictionOutcome[];
+    },
+
+    async getReviews() {
+      const s = await requireSession();
+      const { data, error } = await sb.from('prediction_reviews').select('*').eq('organisation_id', s.organisation.id).order('created_at', { ascending: false });
+      fail(error);
+      return (data ?? []) as PredictionReview[];
+    },
+
+    async reviewPrediction({ predictionId, status, note }) {
+      const s = await requireSession();
+      const { data, error } = await sb.from('prediction_reviews').insert({ organisation_id: s.organisation.id, prediction_id: predictionId, status, note: note?.trim() || null, reviewed_by: s.user.id }).select().single();
+      fail(error);
+      await provider.recordAudit('prediction.review', { type: 'prediction', id: predictionId }, { status });
+      return data as PredictionReview;
     },
 
     async updateOrganisation(input) {

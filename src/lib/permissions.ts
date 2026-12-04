@@ -13,6 +13,8 @@ export type Permission =
   | 'team.manage'
   | 'audit.view'
   | 'feedback.record'
+  | 'jobs.manage'
+  | 'prediction.review'
   | 'data_request.create';
 
 const MATRIX: Record<Permission, OrgRole[]> = {
@@ -23,6 +25,8 @@ const MATRIX: Record<Permission, OrgRole[]> = {
   'team.manage': ['owner', 'admin'],
   'audit.view': ['owner', 'admin'],
   'feedback.record': ['owner', 'admin', 'recruiter'],
+  'jobs.manage': ['owner', 'admin', 'recruiter'],
+  'prediction.review': ['owner', 'admin', 'recruiter'],
   'data_request.create': ['owner', 'admin', 'recruiter', 'viewer'],
 };
 
@@ -33,6 +37,6 @@ export const ROLE_LABEL: Record<OrgRole, string> = { owner: 'Owner', admin: 'Adm
 export const ROLE_DESCRIPTION: Record<OrgRole, string> = {
   owner: 'Full access, including organisation settings, team and audit log.',
   admin: 'Manage team, settings and all customer data.',
-  recruiter: 'Search talent, manage lists and monitoring, export, record feedback.',
+  recruiter: 'Search talent, manage lists and monitoring, export, record feedback, manage jobs and review predictions.',
   viewer: 'Read-only access to intelligence. Cannot export or edit.',
 };

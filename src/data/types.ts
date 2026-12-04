@@ -331,3 +331,83 @@ export interface MarketData {
   predictions: Prediction[];
   evidence: PredictionEvidence[];
 }
+
+// ---------- Phase 4: role matching, feedback, review ----------
+
+export const ACTIVITY_TYPES = [
+  'contacted',
+  'replied',
+  'interested',
+  'not_interested',
+  'screening_completed',
+  'interview_completed',
+  'offer_made',
+  'hired',
+  'no_response',
+  'outcome_unknown',
+] as const;
+export type ActivityType = (typeof ACTIVITY_TYPES)[number];
+
+export interface RecruitmentActivity {
+  id: string;
+  organisation_id: string;
+  professional_id: string;
+  job_id: string | null;
+  prediction_id: string | null;
+  activity_type: ActivityType;
+  notes: string | null;
+  occurred_at: ISODateTime;
+  recorded_by: string | null;
+  created_at: ISODateTime;
+}
+
+export type OutcomeType =
+  | 'moved_within_window'
+  | 'moved_after_window'
+  | 'did_not_move'
+  | 'responded_positively'
+  | 'responded_negatively'
+  | 'no_response'
+  | 'unknown';
+
+export interface PredictionOutcome {
+  id: string;
+  organisation_id: string;
+  prediction_id: string;
+  outcome: OutcomeType;
+  outcome_observed_at: ISODateTime;
+  days_from_prediction: number | null;
+  source: string;
+  recorded_by: string | null;
+  created_at: ISODateTime;
+}
+
+export interface RoleMatch {
+  id: string;
+  organisation_id: string;
+  job_id: string;
+  professional_id: string;
+  fit_score: number;
+  skills_match: number;
+  experience_match: number;
+  location_match: number;
+  explanation: string;
+  matcher_version: string;
+  prediction_id: string | null;
+  created_at: ISODateTime;
+}
+
+export type ReviewStatus = 'reviewed' | 'flagged';
+
+/** An organisation's human review of a (shared) prediction. */
+export interface PredictionReview {
+  id: string;
+  organisation_id: string;
+  prediction_id: string;
+  status: ReviewStatus;
+  note: string | null;
+  reviewed_by: string | null;
+  created_at: ISODateTime;
+}
+
+export type JobInput = Omit<Job, 'id' | 'organisation_id' | 'is_synthetic' | 'created_at'>;

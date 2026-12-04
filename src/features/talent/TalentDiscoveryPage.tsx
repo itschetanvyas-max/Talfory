@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Download, ListPlus, Search, SlidersHorizontal } from 'lucide-react';
-import { useMarket } from '@/data/hooks';
+import { useJobs, useMarket } from '@/data/hooks';
+import { matchProfessional } from '@/engine/matcher';
 import { useData } from '@/app/DataContext';
 import { useUrlState } from '@/lib/useUrlState';
 import {
@@ -37,10 +38,18 @@ export default function TalentDiscoveryPage() {
   const f = url.values;
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [listOpen, setListOpen] = useState(false);
-  const [showMore, setShowMore] = useState(() => !!(f.prev || f.minExp || f.maxExp || f.event || f.confidence || f.title));
+  const [showMore, setShowMore] = useState(() => !!(f.fitJob || f.prev || f.minExp || f.maxExp || f.event || f.confidence || f.title));
 
   const sort = { key: (f.sort || 'score') as SortKey, dir: (f.dir || (f.sort && ['name', 'company', 'location'].includes(f.sort) ? 'asc' : 'desc')) as 'asc' | 'desc' };
-  const filtered = useMemo(() => (market.data ? sortTalent(applyTalentFilters(market.data.rows, f), sort.key, sort.dir) : []), [market.data, f, sort.key, sort.dir]);
+  const jobs = useJobs();
+  const fitJob = jobs.data?.find((j) => j.id === f.fitJob) ?? null;
+  const fitById = useMemo(() => (fitJob && market.data ? new Map(market.data.rows.map((r) => [r.professional.id, matchProfessional(fitJob, r).fitScore])) : null), [fitJob, market.data]);
+  const filtered = useMemo(() => {
+    if (!market.data) return [];
+    const rows = applyTalentFilters(market.data.rows, f);
+    const minFit = Number(f.minFit || 0);
+    return sortTalent(fitById ? rows.filter((r) => (fitById.get(r.professional.id) ?? 0) >= minFit) : rows, sort.key, sort.dir);
+  }, [market.data, f, sort.key, sort.dir, fitById]);
   const page = Math.max(1, Number(f.page) || 1);
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -128,10 +137,8 @@ export default function TalentDiscoveryPage() {
             </label>
             <FilterSelect label="Company event (12 mo)" value={f.event} onChange={(v) => url.set({ event: v })} allLabel="Any" options={o.eventTypes.map((x) => ({ value: x, label: signalLabel(x) }))} />
             <FilterSelect label="Min. confidence" value={f.confidence} onChange={(v) => url.set({ confidence: v })} allLabel="Any" options={[{ value: 'medium', label: 'Medium or high' }, { value: 'high', label: 'High' }]} />
-            <label className="flex flex-col gap-1" title="Role-fit scoring arrives with Role Matching in Phase 4">
-              <span className="text-[11px] font-medium uppercase tracking-wide text-ink-3">Role-fit score</span>
-              <Input disabled placeholder="Select a job (Phase 4)" aria-label="Role-fit score (available in Phase 4)" />
-            </label>
+            <FilterSelect label="Role fit for job" value={f.fitJob} onChange={(v) => url.set({ fitJob: v, minFit: v ? f.minFit || '50' : '' })} allLabel="No job" options={(jobs.data ?? []).map((j) => ({ value: j.id, label: j.title }))} />
+            {fitJob && <FilterSelect label="Min. role fit" value={f.minFit} onChange={(v) => url.set({ minFit: v })} allLabel="Any" options={['70', '60', '50', '40'].map((x) => ({ value: x, label: `${x}+` }))} />}
           </div>
         )}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-3">
@@ -170,6 +177,7 @@ export default function TalentDiscoveryPage() {
                   <SortTh label="Company" sortKey="company" sort={sort} onSort={onSort} />
                   <SortTh label="Location" sortKey="location" sort={sort} onSort={onSort} />
                   <Th>Career signals</Th>
+                  {fitById && <Th title="Role fit for the selected job. Separate from mobility likelihood.">Role fit</Th>}
                   <SortTh label="Likelihood" sortKey="score" sort={sort} onSort={onSort} />
                   <SortTh label="Window" sortKey="window" sort={sort} onSort={onSort} />
                   <SortTh label="Confidence" sortKey="confidence" sort={sort} onSort={onSort} />
@@ -188,6 +196,7 @@ export default function TalentDiscoveryPage() {
                     <Td className="max-w-48 text-xs text-ink-2" title={r.keySignals.join(' · ')}>
                       {r.keySignals.length ? <span className="line-clamp-2">{r.keySignals.join(' · ')}</span> : <span className="text-ink-3">None detected</span>}
                     </Td>
+                    {fitById && <Td className="tabular-nums text-xs">{fitById.get(r.professional.id)}</Td>}
                     <Td>{r.prediction ? <LikelihoodBadge band={r.prediction.likelihood_band} score={r.prediction.score} /> : <span className="text-xs text-ink-3">Not assessed</span>}</Td>
                     <Td>{r.prediction && <WindowBadge window={r.prediction.forecast_window} />}</Td>
                     <Td>{r.prediction && <ConfidencePill level={r.prediction.confidence} />}</Td>

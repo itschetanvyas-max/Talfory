@@ -3,7 +3,7 @@ import type { TalentRow } from '@/lib/selectors';
 
 export const TALENT_FILTER_KEYS = [
   'q', 'title', 'skill', 'fn', 'seniority', 'location', 'industry', 'company', 'prev',
-  'minExp', 'maxExp', 'event', 'likelihood', 'window', 'confidence', 'sort', 'dir', 'page',
+  'minExp', 'maxExp', 'event', 'likelihood', 'window', 'confidence', 'fitJob', 'minFit', 'sort', 'dir', 'page',
 ] as const;
 export type TalentFilterKey = (typeof TALENT_FILTER_KEYS)[number];
 export type TalentFilters = Partial<Record<TalentFilterKey, string>>;

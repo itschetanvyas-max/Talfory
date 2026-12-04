@@ -13,6 +13,7 @@ import { fmtDate, signalLabel } from '@/lib/format';
 import type { OrgRole } from '@/data/types';
 import config from '@/engine/config/baseline-v1.json';
 import { resetDemoData } from '@/data/demoProvider';
+import { PerformancePanel } from '@/features/feedback/PerformancePanel';
 
 type Tab = 'profile' | 'organisation' | 'team' | 'permissions' | 'subscription' | 'security' | 'model' | 'privacy';
 const TABS: Array<{ value: Tab; label: string }> = [
@@ -119,7 +120,9 @@ const PERMISSION_LABEL: Record<Permission, string> = {
   'org.manage': 'Change organisation settings',
   'team.manage': 'Manage team members and roles',
   'audit.view': 'View the audit log',
-  'feedback.record': 'Record recruitment outcomes (Phase 4)',
+  'feedback.record': 'Record recruitment outcomes',
+  'jobs.manage': 'Create jobs and save role matches',
+  'prediction.review': 'Mark predictions reviewed or flag them',
   'data_request.create': 'Raise data correction / deletion requests',
 };
 function PermissionsTab() {
@@ -195,9 +198,10 @@ function ModelTab() {
         <p className="mt-2 max-w-4xl text-[13px] leading-relaxed text-ink-2">
           Each professional's mobility index is computed from documented company signals (weighted by type, magnitude, relevance to their function, evidence confidence, and a {config.recency_half_life_days}-day recency half-life over a {config.lookback_days}-day lookback),
           career patterns derived from their recorded history (tenure versus their own past average; time since last role change), and their employer's headcount trend. Points are summed with a base of {config.base_points} and mapped to 0–100 with a saturating curve.
-          No accuracy figures are claimed: once recruiters record outcomes (Phase 4), the stored predictions can be back-tested and calibrated, and a machine-learning model can replace these rules through the same interface.
+          No accuracy figures are claimed: as recruiters record outcomes, the stored predictions are back-tested below and calibrated, and a machine-learning model can replace these rules through the same interface.
         </p>
       </Card>
+      <div className="xl:col-span-2"><PerformancePanel /></div>
       <Card>
         <CardHeader title="Company signal weights" description="Points at full magnitude, before recency and relevance. Negative values reduce the estimate." />
         <Table>

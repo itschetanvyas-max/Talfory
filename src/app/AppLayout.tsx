@@ -25,8 +25,8 @@ const NAV = [
   { to: '/companies', label: 'Company Intelligence', icon: Building2 },
   { to: '/forecasting', label: 'Mobility Forecasting', icon: TrendingUp },
   { to: '/lists', label: 'Talent Lists', icon: ListChecks },
-  { to: '/matching', label: 'Role Matching', icon: Target, phase: 'Phase 4' },
-  { to: '/reports', label: 'Reports', icon: FileBarChart, phase: 'Phase 4' },
+  { to: '/matching', label: 'Role Matching', icon: Target },
+  { to: '/reports', label: 'Reports', icon: FileBarChart },
 ];
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
@@ -44,7 +44,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         </div>
       </div>
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-2 py-3" aria-label="Main">
-        {NAV.map(({ to, label, icon: Icon, end, phase }) => (
+        {NAV.map(({ to, label, icon: Icon, end }) => (
           <NavLink
             key={to}
             to={to}
@@ -59,7 +59,6 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           >
             <Icon className="size-4 shrink-0" strokeWidth={1.75} />
             <span className="flex-1 truncate">{label}</span>
-            {phase && <span className="rounded bg-white/5 px-1 py-px text-[10px] text-nav-ink/60">{phase}</span>}
           </NavLink>
         ))}
       </nav>

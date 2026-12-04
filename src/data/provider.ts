@@ -1,5 +1,12 @@
 import type {
+  ActivityType,
   AuditEntry,
+  JobInput,
+  PredictionOutcome,
+  PredictionReview,
+  RecruitmentActivity,
+  ReviewStatus,
+  RoleMatch,
   CorrectionRequestType,
   DataCorrectionRequest,
   Job,
@@ -52,4 +59,14 @@ export interface DataProvider {
   getCorrectionRequests(): Promise<DataCorrectionRequest[]>;
   updateProfile(input: { full_name: string; job_title: string | null }): Promise<UserProfile>;
   updateOrganisation(input: { name: string; data_retention_days: number }): Promise<Organisation>;
+
+  // Phase 4: jobs, role matching, feedback, human review
+  createJob(input: JobInput): Promise<Job>;
+  updateJobStatus(jobId: string, status: Job['status']): Promise<void>;
+  saveRoleMatches(jobId: string, matches: Array<Omit<RoleMatch, 'id' | 'organisation_id' | 'job_id' | 'created_at'>>): Promise<void>;
+  getActivities(): Promise<RecruitmentActivity[]>;
+  recordActivity(input: { professionalId: string; predictionId: string | null; jobId: string | null; type: ActivityType; notes: string | null; occurredAt: string }): Promise<RecruitmentActivity>;
+  getOutcomes(): Promise<PredictionOutcome[]>;
+  getReviews(): Promise<PredictionReview[]>;
+  reviewPrediction(input: { predictionId: string; status: ReviewStatus; note: string | null }): Promise<PredictionReview>;
 }

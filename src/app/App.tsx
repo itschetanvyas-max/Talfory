@@ -16,7 +16,10 @@ const CompanyDetailPage = lazy(() => import('@/features/companies/CompanyDetailP
 const ForecastingPage = lazy(() => import('@/features/forecasting/ForecastingPage'));
 const ListsPage = lazy(() => import('@/features/talent/ListsPage'));
 const SettingsPage = lazy(() => import('@/features/settings/SettingsPage'));
-const PlannedPage = lazy(() => import('@/features/planned/PlannedPage'));
+const JobsPage = lazy(() => import('@/features/matching/JobsPage'));
+const NewJobPage = lazy(() => import('@/features/matching/NewJobPage'));
+const JobMatchPage = lazy(() => import('@/features/matching/JobMatchPage'));
+const ReportsPage = lazy(() => import('@/features/reports/ReportsPage'));
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const { session, loading } = useData();
@@ -44,8 +47,10 @@ export function AppRoutes() {
         <Route path="companies" element={<Suspense fallback={<PageSkeleton />}><CompaniesPage /></Suspense>} />
         <Route path="companies/:id" element={<Suspense fallback={<PageSkeleton />}><CompanyDetailPage /></Suspense>} />
         <Route path="forecasting" element={<Suspense fallback={<PageSkeleton />}><ForecastingPage /></Suspense>} />
-        <Route path="matching" element={<Suspense fallback={<PageSkeleton />}><PlannedPage feature="matching" /></Suspense>} />
-        <Route path="reports" element={<Suspense fallback={<PageSkeleton />}><PlannedPage feature="reports" /></Suspense>} />
+        <Route path="matching" element={<Suspense fallback={<PageSkeleton />}><JobsPage /></Suspense>} />
+        <Route path="matching/new" element={<Suspense fallback={<PageSkeleton />}><NewJobPage /></Suspense>} />
+        <Route path="matching/:id" element={<Suspense fallback={<PageSkeleton />}><JobMatchPage /></Suspense>} />
+        <Route path="reports" element={<Suspense fallback={<PageSkeleton />}><ReportsPage /></Suspense>} />
         <Route path="settings/*" element={<Suspense fallback={<PageSkeleton />}><SettingsPage /></Suspense>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

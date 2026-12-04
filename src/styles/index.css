@@ -55,3 +55,12 @@
   :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
   .tabular { font-variant-numeric: tabular-nums; }
 }
+
+/* Print / "Save as PDF": only the report document is printed. */
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html, body { background: #fff !important; }
+  body * { visibility: hidden; }
+  .report-doc, .report-doc * { visibility: visible; }
+  .report-doc { position: absolute; inset: 0 auto auto 0; width: 100%; }
+}

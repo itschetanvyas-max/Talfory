@@ -52,3 +52,38 @@ describe('demo provider', () => {
     expect(newest.slice(0, 10)).toBe(new Date().toISOString().slice(0, 10));
   });
 });
+
+describe('demo provider: Phase 4', () => {
+  it('creates jobs, records feedback, derives outcomes and keeps the strongest', async () => {
+    const p = createDemoProvider(memoryStorage());
+    await p.signIn({ email: '', password: '', demoRole: 'recruiter' });
+    const job = await p.createJob({ title: 'Data Engineer', description: '', required_skills: ['Python'], min_years_experience: 3, seniority: 'mid', location: 'London', remote_policy: 'hybrid', industry: null, job_function: 'Data & Analytics', status: 'open' });
+    expect((await p.getJobs())[0].id).toBe(job.id);
+    await p.updateJobStatus(job.id, 'paused');
+    expect((await p.getJobs()).find((j) => j.id === job.id)!.status).toBe('paused');
+
+    const pred = (await p.getMarketData()).predictions.find((x) => x.is_current)!;
+    const later = new Date(Date.parse(pred.assessed_at) + 5 * 86_400_000).toISOString();
+    await p.recordActivity({ professionalId: pred.professional_id, predictionId: pred.id, jobId: job.id, type: 'contacted', notes: null, occurredAt: later });
+    expect(await p.getOutcomes()).toHaveLength(0);
+    await p.recordActivity({ professionalId: pred.professional_id, predictionId: pred.id, jobId: job.id, type: 'interested', notes: 'Keen', occurredAt: later });
+    await p.recordActivity({ professionalId: pred.professional_id, predictionId: pred.id, jobId: job.id, type: 'no_response', notes: null, occurredAt: later });
+    const outcomes = await p.getOutcomes();
+    expect(outcomes).toHaveLength(1);
+    expect(outcomes[0].outcome).toBe('responded_positively');
+    expect(await p.getActivities()).toHaveLength(3);
+
+    await p.reviewPrediction({ predictionId: pred.id, status: 'flagged', note: 'Old employer data' });
+    expect((await p.getReviews())[0].status).toBe('flagged');
+    await p.signIn({ email: '', password: '', demoRole: 'owner' });
+    const actions = (await p.getAuditLog()).map((a) => a.action);
+    expect(actions).toEqual(expect.arrayContaining(['job.create', 'feedback.record', 'prediction.review']));
+  });
+
+  it('viewers cannot create jobs or record feedback', async () => {
+    const p = createDemoProvider(memoryStorage());
+    await p.signIn({ email: '', password: '', demoRole: 'viewer' });
+    await expect(p.createJob({ title: 'X job', description: '', required_skills: [], min_years_experience: null, seniority: null, location: null, remote_policy: null, industry: null, job_function: null, status: 'open' })).rejects.toThrow();
+    await expect(p.recordActivity({ professionalId: 'x', predictionId: null, jobId: null, type: 'contacted', notes: null, occurredAt: new Date().toISOString() })).rejects.toThrow();
+  });
+});

@@ -6,6 +6,11 @@
 import type { DataProvider, Session } from './provider';
 import type {
   AuditEntry,
+  Job,
+  PredictionOutcome,
+  PredictionReview,
+  RecruitmentActivity,
+  RoleMatch,
   DataCorrectionRequest,
   MarketData,
   MonitoredCompany,
@@ -17,6 +22,7 @@ import type {
 } from './types';
 import type { SeedFile } from '../../seed/generate';
 import { daysSinceAnchor, shiftMarketDates } from './demo/dateShift';
+import { deriveOutcome, outcomeRank } from '@/lib/outcomes';
 
 const STORE_KEY = 'pti.demo.v1';
 const SESSION_KEY = 'pti.demo.session';
@@ -29,9 +35,14 @@ interface DemoState {
   monitored: MonitoredCompany[] | null;
   audit: AuditEntry[];
   corrections: DataCorrectionRequest[];
+  jobs: Job[] | null;
+  roleMatches: RoleMatch[];
+  activities: RecruitmentActivity[];
+  outcomes: PredictionOutcome[];
+  reviews: PredictionReview[];
 }
 
-const emptyState = (): DemoState => ({ organisation: null, users: {}, talentLists: null, talentListMembers: null, monitored: null, audit: [], corrections: [] });
+const emptyState = (): DemoState => ({ organisation: null, users: {}, talentLists: null, talentListMembers: null, monitored: null, audit: [], corrections: [], jobs: null, roleMatches: [], activities: [], outcomes: [], reviews: [] });
 
 function uuid(): string {
   return crypto.randomUUID();
@@ -116,7 +127,84 @@ export function createDemoProvider(storage: Storage = window.localStorage): Data
     },
 
     async getJobs() {
-      return (await loadSeed()).org.jobs;
+      const jobs = read().jobs ?? (await loadSeed()).org.jobs;
+      return [...jobs].sort((a, b) => b.created_at.localeCompare(a.created_at));
+    },
+
+    async createJob(input) {
+      const session = await requireSession();
+      assertCanWrite(session.role);
+      if (input.title.trim().length < 2) throw new Error('Job title is required.');
+      const job: Job = { ...input, title: input.title.trim(), id: uuid(), organisation_id: session.organisation.id, is_synthetic: false, created_at: new Date().toISOString() };
+      const jobs = read().jobs ?? (await loadSeed()).org.jobs;
+      write({ ...read(), jobs: [job, ...jobs] });
+      await provider.recordAudit('job.create', { type: 'job', id: job.id }, { title: job.title });
+      return job;
+    },
+
+    async updateJobStatus(jobId, status) {
+      const session = await requireSession();
+      assertCanWrite(session.role);
+      const jobs = read().jobs ?? (await loadSeed()).org.jobs;
+      if (!jobs.some((j) => j.id === jobId)) throw new Error('Job not found.');
+      write({ ...read(), jobs: jobs.map((j) => (j.id === jobId ? { ...j, status } : j)) });
+      await provider.recordAudit('job.status', { type: 'job', id: jobId }, { status });
+    },
+
+    async saveRoleMatches(jobId, matches) {
+      const session = await requireSession();
+      assertCanWrite(session.role);
+      const now = new Date().toISOString();
+      const state = read();
+      const kept = state.roleMatches.filter((m) => !(m.job_id === jobId && matches.some((x) => x.professional_id === m.professional_id && x.matcher_version === m.matcher_version)));
+      write({ ...state, roleMatches: [...kept, ...matches.map((m) => ({ ...m, id: uuid(), organisation_id: session.organisation.id, job_id: jobId, created_at: now }))] });
+      await provider.recordAudit('role_match.save', { type: 'job', id: jobId }, { count: matches.length });
+    },
+
+    async getActivities() {
+      return [...read().activities].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at));
+    },
+
+    async recordActivity({ professionalId, predictionId, jobId, type, notes, occurredAt }) {
+      const session = await requireSession();
+      assertCanWrite(session.role);
+      if (notes && notes.length > 2000) throw new Error('Notes must be under 2000 characters.');
+      const now = new Date().toISOString();
+      const activity: RecruitmentActivity = { id: uuid(), organisation_id: session.organisation.id, professional_id: professionalId, job_id: jobId, prediction_id: predictionId, activity_type: type, notes: notes?.trim() || null, occurred_at: occurredAt, recorded_by: session.user.id, created_at: now };
+      const state = read();
+      let outcomes = state.outcomes;
+      if (predictionId) {
+        const pred = (await provider.getMarketData()).predictions.find((p) => p.id === predictionId);
+        const derived = pred ? deriveOutcome(type, pred, occurredAt) : null;
+        if (pred && derived) {
+          const existing = outcomes.find((o) => o.prediction_id === predictionId);
+          if (!existing || outcomeRank(derived.outcome) >= outcomeRank(existing.outcome)) {
+            const row: PredictionOutcome = { id: existing?.id ?? uuid(), organisation_id: session.organisation.id, prediction_id: predictionId, outcome: derived.outcome, outcome_observed_at: occurredAt, days_from_prediction: derived.days, source: 'recruiter_feedback', recorded_by: session.user.id, created_at: existing?.created_at ?? now };
+            outcomes = [...outcomes.filter((o) => o.prediction_id !== predictionId), row];
+          }
+        }
+      }
+      write({ ...state, activities: [activity, ...state.activities], outcomes });
+      await provider.recordAudit('feedback.record', { type: 'professional', id: professionalId }, { activity_type: type });
+      return activity;
+    },
+
+    async getOutcomes() {
+      return read().outcomes;
+    },
+
+    async getReviews() {
+      return [...read().reviews].sort((a, b) => b.created_at.localeCompare(a.created_at));
+    },
+
+    async reviewPrediction({ predictionId, status, note }) {
+      const session = await requireSession();
+      assertCanWrite(session.role);
+      const review: PredictionReview = { id: uuid(), organisation_id: session.organisation.id, prediction_id: predictionId, status, note: note?.trim() || null, reviewed_by: session.user.id, created_at: new Date().toISOString() };
+      const state = read();
+      write({ ...state, reviews: [review, ...state.reviews] });
+      await provider.recordAudit('prediction.review', { type: 'prediction', id: predictionId }, { status });
+      return review;
     },
 
     async getTalentLists() {

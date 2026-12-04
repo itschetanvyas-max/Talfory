@@ -9,6 +9,9 @@ function escapeCell(v: string | number | boolean | null | undefined): string {
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
+/** One CSV line from raw cells (escaped and formula-guarded). */
+export const csvLine = (cells: Array<string | number | boolean | null | undefined>) => cells.map(escapeCell).join(',');
+
 export function toCsv<T>(rows: T[], columns: CsvColumn<T>[], preamble: string[] = []): string {
   const lines = [
     ...preamble.map((p) => escapeCell(`# ${p}`)),
