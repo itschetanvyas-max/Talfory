@@ -97,7 +97,8 @@ export function createSupabaseProvider(url: string, anonKey: string): DataProvid
       const { data, error } = await sb.auth.signUp({
         email,
         password,
-        options: { data: { full_name: fullName, organisation_name: organisationName } },
+        // Return to the site the person signed up on (must be in Supabase Auth → Redirect URLs).
+        options: { data: { full_name: fullName, organisation_name: organisationName }, emailRedirectTo: window.location.origin },
       });
       fail(error);
       return { needsConfirmation: !data.session };
