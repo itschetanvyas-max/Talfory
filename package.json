@@ -14,7 +14,8 @@
     "seed": "tsx seed/generate.ts",
     "serve:dist": "node scripts/serve-dist.mjs",
     "test:py": "python3 -m pytest engine-py -q",
-    "test:db": "./supabase/tests/run_db_tests.sh"
+    "test:db": "./supabase/tests/run_db_tests.sh",
+    "db:apply": "node scripts/supabase-apply.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",

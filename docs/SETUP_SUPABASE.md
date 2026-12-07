@@ -29,6 +29,21 @@ account. **This is the one external account the app needs right now.**
    ```
    The app opens your first organisation membership.
 
+## Faster alternative: apply with one command
+
+Instead of pasting steps 2 and 3, create a personal access token (supabase.com →
+Account → Access Tokens) and run:
+
+```bash
+SUPABASE_PROJECT_REF=your-project-ref SUPABASE_ACCESS_TOKEN=sbp_... npm run db:apply -- --seed --test
+```
+
+This applies any migrations not yet applied (they are recorded in
+`talfory_meta.schema_migrations`, so it is safe to re-run), loads the demo data
+if the database is empty, and runs the row-level security tests inside a
+transaction that is rolled back. Keep the token out of the repository, and
+revoke it when you are done.
+
 ## Security checklist before real customers
 
 - Turn on email confirmation and leaked-password protection, under
