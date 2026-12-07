@@ -11,9 +11,16 @@ import { ROLE_DESCRIPTION, ROLE_LABEL } from '@/lib/permissions';
 
 const signInSchema = z.object({
   email: z.string().trim().email('Enter a valid email address'),
-  password: z.string().min(8, 'Password must be at least 8 characters'),
+  password: z.string().min(1, 'Enter your password'),
 });
+// Mirrors the Supabase Auth password policy (Authentication → Policies).
 const signUpSchema = signInSchema.extend({
+  password: z
+    .string()
+    .min(12, 'Use at least 12 characters')
+    .regex(/[a-z]/, 'Include a lower-case letter')
+    .regex(/[A-Z]/, 'Include an upper-case letter')
+    .regex(/[0-9]/, 'Include a number'),
   fullName: z.string().trim().min(2, 'Enter your name'),
   organisationName: z.string().trim().min(2, 'Enter your organisation name'),
 });
